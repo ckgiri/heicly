@@ -1,6 +1,6 @@
 {
   "name": "heicly",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Convert HEIC and HEIF photos to JPEG, PNG or WebP with one API for the browser and Node.js. Includes a CLI, TypeScript types and replacements for heic2any and heic-convert.",
   "keywords": [
     "heic",

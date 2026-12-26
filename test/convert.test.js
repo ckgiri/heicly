@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { inflateSync } from 'node:zlib';
 import { convert, convertAll, decode, decodeAll, HeiclyError, isHeic } from 'heicly';
 import { assertPixel, assertQuadrants, BLUE, fixture, GREEN, read, RED } from './helpers.js';
 
@@ -67,6 +68,28 @@ test('keeps transparency in PNG and makes it white in JPEG', async () => {
   const jpeg = await read(await convert(input));
   assertPixel(jpeg, 8, 30, [255, 255, 255, 255]);
   assertPixel(jpeg, 56, 30, RED);
+});
+
+test('copies the ICC color profile to JPEG and PNG', async () => {
+  const input = await fixture('icc');
+  const { icc } = await decode(input);
+  assert.equal(Buffer.from(icc.subarray(36, 40)).toString(), 'acsp');
+  assert.ok(input.includes(Buffer.from(icc)));
+
+  const jpeg = Buffer.from(await (await convert(input)).arrayBuffer());
+  const name = jpeg.indexOf('ICC_PROFILE\0');
+  assert.equal(jpeg.readUInt16BE(name - 2), icc.length + 16);
+  assert.ok(jpeg.subarray(name + 14, name + 14 + icc.length).equals(icc));
+  assertQuadrants(await read(jpeg));
+
+  const png = Buffer.from(await (await convert(input, { to: 'png' })).arrayBuffer());
+  const chunk = png.subarray(41, 41 + png.readUInt32BE(33));
+  assert.equal(png.toString('latin1', 37, 41), 'iCCP');
+  assert.ok(inflateSync(chunk.subarray(chunk.indexOf(0) + 2)).equals(Buffer.from(icc)));
+  assertQuadrants(await read(png));
+
+  assert.equal((await decode(await fixture('quadrants'))).icc, undefined);
+  assert.ok(!Buffer.from(await (await convert(await fixture('quadrants'))).arrayBuffer()).includes('ICC_PROFILE'));
 });
 
 test('quality changes the JPEG size', async () => {

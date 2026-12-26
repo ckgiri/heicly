@@ -67,7 +67,7 @@ Converts every picture in the file and returns an array of `Blob`s in file order
 
 ### `decode(input, options?)` and `decodeAll(input, options?)`
 
-Return `{ width, height, data }` with RGBA pixels, for use with a canvas or another image library.
+Return `{ width, height, data, icc }` with RGBA pixels and the ICC color profile, if the photo has one, for use with a canvas or another image library.
 
 ### `isHeic(input)`
 
@@ -106,6 +106,7 @@ Three things differ:
 ## Good to know
 
 - **Metadata is removed.** The output has no EXIF data, so it has no GPS position and no capture date. Rotation is applied to the pixels.
+- **Colors stay the same.** JPEG and PNG files get the photo's ICC color profile. WebP files do not, so Display P3 photos look less vivid in WebP.
 - **Transparency** becomes white in JPEG and is kept in PNG.
 - **Speed.** A 12-megapixel photo takes a few seconds in Node.js. Decoding blocks the thread, so call heicly from a Web Worker or a worker thread to keep a page or server responsive.
 - **Content Security Policy.** The decoder needs `script-src 'wasm-unsafe-eval'`. It does not need `unsafe-eval`.

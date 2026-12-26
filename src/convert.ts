@@ -1,5 +1,6 @@
 import { convertNatively, encode } from '#encode';
 import { decode, pictures } from './decode.js';
+import { withIcc } from './icc.js';
 import { isBlob, isHeic } from './input.js';
 import { HeiclyError, type ConvertOptions, type DecodedImage, type HeicInput, type MimeType } from './types.js';
 
@@ -27,9 +28,10 @@ function flatten({ data }: DecodedImage): void {
   }
 }
 
-function encodeImage(image: DecodedImage, type: MimeType, quality: number): Promise<Blob> {
+async function encodeImage(image: DecodedImage, type: MimeType, quality: number): Promise<Blob> {
   if (type === 'image/jpeg') flatten(image);
-  return encode(image, type, quality);
+  const output = await encode(image, type, quality);
+  return image.icc ? withIcc(output, image.icc) : output;
 }
 
 /** Gives a converted `File` the original's name with the new extension. */

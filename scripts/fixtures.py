@@ -5,7 +5,7 @@ All pictures are generated here, so they carry no third-party copyright.
 from pathlib import Path
 
 import pillow_heif
-from PIL import Image
+from PIL import Image, ImageCms
 
 OUT = Path(__file__).resolve().parent.parent / "test" / "fixtures"
 RED, GREEN, BLUE, WHITE = (220, 30, 30), (30, 180, 60), (40, 60, 210), (245, 245, 245)
@@ -30,6 +30,12 @@ def save(name, *images, **options):
 
 OUT.mkdir(parents=True, exist_ok=True)
 save("quadrants.heic", quadrants())
+
+# With an ICC profile. The tests only check that the same bytes arrive in the output.
+profiled = quadrants()
+profiled.info["icc_profile"] = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+pillow_heif.from_pillow(profiled).save(OUT / "icc.heic", quality=90)
+print("icc.heic", (OUT / "icc.heic").stat().st_size)
 
 # Three pictures; the second is the primary one.
 save(

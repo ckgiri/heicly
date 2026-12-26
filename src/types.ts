@@ -26,6 +26,8 @@ export interface DecodedImage {
   height: number;
   /** RGBA, 4 bytes per pixel, rows from top to bottom. Works as the first argument of `new ImageData()`. */
   data: Uint8ClampedArray<ArrayBuffer>;
+  /** The ICC color profile of the pixels, when the file has one. Without it, they are sRGB. */
+  icc?: Uint8Array;
 }
 
 export type HeiclyErrorCode =

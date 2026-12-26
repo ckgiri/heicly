@@ -1,4 +1,5 @@
 import type { LibHeif } from 'libheif-js/libheif-wasm/libheif-bundle.mjs';
+import { readIcc } from './icc.js';
 import { hasHeicBrand, toBytes } from './input.js';
 import { HeiclyError, type DecodedImage, type DecodeOptions, type HeicInput } from './types.js';
 
@@ -55,6 +56,7 @@ export async function* pictures(
 ): AsyncGenerator<DecodedImage, void, undefined> {
   const bytes = await toBytes(input);
   if (!hasHeicBrand(bytes)) throw new HeiclyError('NOT_HEIC', 'The input is not a HEIC or HEIF file.');
+  const icc = readIcc(bytes);
   const lib = await load();
   const context = lib.heif_context_alloc();
   if (!context) throw new HeiclyError('DECODE_FAILED', 'The HEIC decoder ran out of memory.');
@@ -76,6 +78,7 @@ export async function* pictures(
       } finally {
         lib.heif_image_handle_release(handle);
       }
+      if (icc) image.icc = icc;
       yield image;
     }
   } catch (error) {

@@ -66,6 +66,15 @@ async function check() {
   await quadrants('png', await convert(plain, { to: 'png' }));
   await quadrants('rotated', await convert(await get('rotated'), { native: false }));
   await quadrants('heic2any', await heic2any({ blob: plain }));
+  for (const [to, mark] of [
+    ['jpeg', 'ICC_PROFILE'],
+    ['png', 'iCCP'],
+  ]) {
+    const output = await convert(await get('icc'), { to, native: false });
+    await quadrants(`${to} with profile`, output);
+    const text = new TextDecoder('latin1').decode(await output.arrayBuffer());
+    expect(`${to} profiles`, text.split(mark).length - 1, 1);
+  }
   const alpha = await get('alpha');
   expect('white', (await pixels(await convert(alpha))).at(8, 30), [255, 255, 255, 255]);
   expect('clear', (await pixels(await convert(alpha, { to: 'png' }))).at(8, 30)[3], 0);
