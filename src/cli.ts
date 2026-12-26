@@ -64,6 +64,9 @@ async function main(): Promise<number> {
   const quality = Number(values.quality) / 100;
   if (!(quality >= 0.01 && quality <= 1)) throw new Error('--quality must be a number from 1 to 100.');
 
+  // An unset shell variable gives an empty value, which would write to the current folder.
+  if (values.out?.trim() === '') throw new Error('--out needs a folder.');
+
   const to = values.to === 'png' ? 'png' : 'jpeg';
   const extension = to === 'png' ? 'png' : 'jpg';
   const files = await findFiles(positionals);

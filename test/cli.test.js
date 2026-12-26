@@ -45,7 +45,7 @@ test('help, version and bad options', () => {
   assert.match(run('--help').stdout, /Usage/);
   const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   assert.equal(run('--version').stdout.trim(), manifest.version);
-  for (const args of [[], ['--nope'], ['a.heic', '--to', 'gif'], ['a.heic', '-q', '900']]) {
+  for (const args of [[], ['--nope'], ['a.heic', '--to', 'gif'], ['a.heic', '-q', '900'], ['a.heic', '--out=']]) {
     assert.equal(run(...args).status, 2, args.join(' '));
   }
 });
